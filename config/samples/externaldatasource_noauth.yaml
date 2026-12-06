@@ -1,0 +1,11 @@
+apiVersion: harborline.osa.moe/v1alpha1
+kind: ExternalDataSource
+metadata:
+  labels:
+    app.kubernetes.io/name: harborline
+    app.kubernetes.io/managed-by: kustomize
+  name: externaldatasource-sample-noauth
+spec:
+  url: https://example.com/data.json
+  updateInterval: 1h
+

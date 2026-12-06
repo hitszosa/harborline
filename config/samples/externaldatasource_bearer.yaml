@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: externaldatasource-auth-bearer
+type: Opaque
+stringData:
+  token: example-bearer-token
+---
+apiVersion: harborline.osa.moe/v1alpha1
+kind: ExternalDataSource
+metadata:
+  labels:
+    app.kubernetes.io/name: harborline
+    app.kubernetes.io/managed-by: kustomize
+  name: externaldatasource-sample-bearer
+spec:
+  url: https://example.com/data.json
+  auth:
+    method: bearer
+    bearer:
+      tokenSecretRef:
+        name: externaldatasource-auth-bearer
+        key: token

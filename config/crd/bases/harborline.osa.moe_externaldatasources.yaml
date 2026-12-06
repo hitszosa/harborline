@@ -1,0 +1,296 @@
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    controller-gen.kubebuilder.io/version: v0.22.0
+  name: externaldatasources.harborline.osa.moe
+spec:
+  group: harborline.osa.moe
+  names:
+    kind: ExternalDataSource
+    listKind: ExternalDataSourceList
+    plural: externaldatasources
+    singular: externaldatasource
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .status.conditions[?(@.type=="Ready")].status
+      name: Ready
+      type: string
+    - jsonPath: .status.endpointCount
+      name: Endpoints
+      type: integer
+    - jsonPath: .status.lastSuccessfulSyncTime
+      name: Last Sync
+      type: date
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: ExternalDataSource is the Schema for the external data sources
+        properties:
+          apiVersion:
+            description: |-
+              APIVersion defines the versioned schema of this representation of an object.
+              Servers should convert recognized schemas to the latest internal value, and
+              may reject unrecognized values.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
+            type: string
+          kind:
+            description: |-
+              Kind is a string value representing the REST resource this object represents.
+              Servers may infer this from the endpoint the client submits requests to.
+              Cannot be updated.
+              In CamelCase.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+            type: string
+          metadata:
+            type: object
+          spec:
+            description: ExternalDataSourceSpec defines the desired state of ExternalDataSource.
+            properties:
+              auth:
+                description: auth defines the authentication configuration for accessing
+                  the external data source.
+                properties:
+                  basic:
+                    description: ExternalDataSourceAuthBasic defines the basic authentication
+                      method for an external data source.
+                    properties:
+                      passwordSecretRef:
+                        description: password is the password for basic authentication.
+                        properties:
+                          key:
+                            description: The key of the secret to select from.  Must
+                              be a valid secret key.
+                            type: string
+                          name:
+                            default: ""
+                            description: |-
+                              Name of the referent.
+                              This field is effectively required, but due to backwards compatibility is
+                              allowed to be empty. Instances of this type with an empty value here are
+                              almost certainly wrong.
+                              More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#names
+                            type: string
+                          optional:
+                            description: Specify whether the Secret or its key must
+                              be defined
+                            type: boolean
+                        required:
+                        - key
+                        type: object
+                        x-kubernetes-map-type: atomic
+                      username:
+                        description: username is the username for basic authentication.
+                        type: string
+                    required:
+                    - passwordSecretRef
+                    - username
+                    type: object
+                  bearer:
+                    description: ExternalDataSourceAuthBearer defines the bearer token
+                      authentication method for an external data source.
+                    properties:
+                      tokenSecretRef:
+                        description: token is the bearer token for authentication.
+                        properties:
+                          key:
+                            description: The key of the secret to select from.  Must
+                              be a valid secret key.
+                            type: string
+                          name:
+                            default: ""
+                            description: |-
+                              Name of the referent.
+                              This field is effectively required, but due to backwards compatibility is
+                              allowed to be empty. Instances of this type with an empty value here are
+                              almost certainly wrong.
+                              More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#names
+                            type: string
+                          optional:
+                            description: Specify whether the Secret or its key must
+                              be defined
+                            type: boolean
+                        required:
+                        - key
+                        type: object
+                        x-kubernetes-map-type: atomic
+                    required:
+                    - tokenSecretRef
+                    type: object
+                  method:
+                    enum:
+                    - basic
+                    - bearer
+                    - query
+                    type: string
+                  query:
+                    description: ExternalDataSourceAuthQuery defines the query parameter
+                      authentication method for an external data source.
+                    properties:
+                      key:
+                        description: key is the key for the query parameter.
+                        type: string
+                      valueSecretRef:
+                        description: value is the value for the query parameter.
+                        properties:
+                          key:
+                            description: The key of the secret to select from.  Must
+                              be a valid secret key.
+                            type: string
+                          name:
+                            default: ""
+                            description: |-
+                              Name of the referent.
+                              This field is effectively required, but due to backwards compatibility is
+                              allowed to be empty. Instances of this type with an empty value here are
+                              almost certainly wrong.
+                              More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#names
+                            type: string
+                          optional:
+                            description: Specify whether the Secret or its key must
+                              be defined
+                            type: boolean
+                        required:
+                        - key
+                        type: object
+                        x-kubernetes-map-type: atomic
+                    required:
+                    - key
+                    - valueSecretRef
+                    type: object
+                required:
+                - method
+                type: object
+                x-kubernetes-validations:
+                - message: basic configuration must match authentication method
+                  rule: (self.method == 'basic') == has(self.basic)
+                - message: bearer configuration must match authentication method
+                  rule: (self.method == 'bearer') == has(self.bearer)
+                - message: query configuration must match authentication method
+                  rule: (self.method == 'query') == has(self.query)
+              parseRule:
+                default: sing-box
+                description: parseRule is the rule used to parse the data from the
+                  external data source.
+                enum:
+                - sing-box
+                type: string
+              updateInterval:
+                default: 6h
+                description: updateInterval is the interval at which the external
+                  data source should be updated.
+                type: string
+              url:
+                description: url is the URL of the external network endpoints.
+                pattern: ^(http|https)://[^\s/$.?#].[^\s]*$
+                type: string
+            required:
+            - url
+            type: object
+          status:
+            description: ExternalDataSourceStatus defines the observed state of ExternalDataSource.
+            properties:
+              conditions:
+                description: Conditions represent the current state of the external
+                  data source.
+                items:
+                  description: Condition contains details for one aspect of the current
+                    state of this API Resource.
+                  properties:
+                    lastTransitionTime:
+                      description: |-
+                        lastTransitionTime is the last time the condition transitioned from one status to another.
+                        This should be when the underlying condition changed.  If that is not known, then using the time when the API field changed is acceptable.
+                      format: date-time
+                      type: string
+                    message:
+                      description: |-
+                        message is a human readable message indicating details about the transition.
+                        This may be an empty string.
+                      maxLength: 32768
+                      type: string
+                    observedGeneration:
+                      description: |-
+                        observedGeneration represents the .metadata.generation that the condition was set based upon.
+                        For instance, if .metadata.generation is currently 12, but the .status.conditions[x].observedGeneration is 9, the condition is out of date
+                        with respect to the current state of the instance.
+                      format: int64
+                      minimum: 0
+                      type: integer
+                    reason:
+                      description: |-
+                        reason contains a programmatic identifier indicating the reason for the condition's last transition.
+                        Producers of specific condition types may define expected values and meanings for this field,
+                        and whether the values are considered a guaranteed API.
+                        The value should be a CamelCase string.
+                        This field may not be empty.
+                      maxLength: 1024
+                      minLength: 1
+                      pattern: ^[A-Za-z]([A-Za-z0-9_,:]*[A-Za-z0-9_])?$
+                      type: string
+                    status:
+                      description: status of the condition, one of True, False, Unknown.
+                      enum:
+                      - "True"
+                      - "False"
+                      - Unknown
+                      type: string
+                    type:
+                      description: type of condition in CamelCase or in foo.example.com/CamelCase.
+                      maxLength: 316
+                      pattern: ^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])$
+                      type: string
+                  required:
+                  - lastTransitionTime
+                  - message
+                  - reason
+                  - status
+                  - type
+                  type: object
+                type: array
+                x-kubernetes-list-map-keys:
+                - type
+                x-kubernetes-list-type: map
+              endpointCount:
+                description: EndpointCount is the number of endpoints from the last
+                  successful sync.
+                format: int32
+                minimum: 0
+                type: integer
+              lastAttemptTime:
+                description: LastAttemptTime is the time of the last synchronization
+                  attempt.
+                format: date-time
+                type: string
+              lastSuccessfulSyncTime:
+                description: LastSuccessfulSyncTime is the time of the last successful
+                  synchronization.
+                format: date-time
+                type: string
+              nextSyncTime:
+                description: NextSyncTime is the expected time of the next synchronization.
+                format: date-time
+                type: string
+              observedGeneration:
+                description: ObservedGeneration is the last observed generation of
+                  the ExternalDataSource.
+                format: int64
+                type: integer
+              sha256:
+                description: SHA256 is the SHA256 hash of the last successful synchronization.
+                type: string
+            required:
+            - endpointCount
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

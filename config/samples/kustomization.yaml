@@ -1,0 +1,7 @@
+## Append samples of your project ##
+resources:
+- externaldatasource_noauth.yaml
+- externaldatasource_basic.yaml
+- externaldatasource_bearer.yaml
+- externaldatasource_query.yaml
+# +kubebuilder:scaffold:manifestskustomizesamples
